@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Life Calendar · Moiz Ejaz · 80 Weeks Visualized</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: radial-gradient(circle at 20% 30%, #0a0a0a, #030303);
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+            color: #f0f0f0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 16px 40px;
+        }
+
+        /* main card */
+        .calendar-card {
+            max-width: 1400px;
+            width: 100%;
+            background: rgba(18, 18, 24, 0.65);
+            backdrop-filter: blur(2px);
+            border-radius: 2rem;
+            padding: 1.2rem 1rem 1.8rem;
+            box-shadow: 0 25px 45px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,90,30,0.15);
+            transition: all 0.2s;
+        }
+
+        h1 {
+            font-weight: 700;
+            font-size: 1.9rem;
+            letter-spacing: -0.5px;
+            margin: 0 0 0.2rem 0;
+            background: linear-gradient(135deg, #fff, #ffb347);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            display: inline-block;
+        }
+
+        .sub {
+            color: #bcbcbc;
+            font-size: 0.85rem;
+            margin-top: -6px;
+            margin-bottom: 12px;
+            border-left: 2px solid #ff884d;
+            padding-left: 12px;
+            display: inline-block;
+        }
+
+        /* stats row modern */
+        .stats-panel {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 12px;
+            background: rgba(0,0,0,0.5);
+            padding: 12px 18px;
+            border-radius: 60px;
+            margin: 20px 10px 12px 10px;
+            backdrop-filter: blur(4px);
+        }
+
+        .stat {
+            font-size: 1rem;
+            font-weight: 500;
+            background: #1e1e2a;
+            padding: 5px 14px;
+            border-radius: 40px;
+            display: inline-flex;
+            gap: 8px;
+            align-items: baseline;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 2px 6px rgba(0,0,0,0.3);
+        }
+
+        .stat span:first-child {
+            color: #ffaa77;
+            font-weight: 400;
+        }
+
+        .stat span:last-child {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: white;
+        }
+
+        .progress-container {
+            width: calc(100% - 20px);
+            margin: 12px auto 0;
+            height: 10px;
+            background: #2c2c34;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 3px #00000055;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #ff4d4d, #ffaa33, #f9d423);
+            border-radius: 20px;
+            transition: width 0.2s ease-out;
+            box-shadow: 0 0 6px #ff884d;
+        }
+
+        .timer {
+            font-family: 'JetBrains Mono', 'SF Mono', monospace;
+            background: #111114;
+            display: inline-block;
+            margin: 10px auto 15px;
+            padding: 6px 20px;
+            border-radius: 48px;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+            border: 1px solid #ff884d55;
+            color: #ffe0b5;
+        }
+
+        /* scrollable container */
+        .calendar-scroll {
+            overflow-x: auto;
+            overflow-y: visible;
+            margin-top: 20px;
+            border-radius: 28px;
+            padding-bottom: 12px;
+            scrollbar-width: thin;
+            scrollbar-color: #ff884d #2a2a2a;
+        }
+
+        .calendar-scroll::-webkit-scrollbar {
+            height: 8px;
+        }
+        .calendar-scroll::-webkit-scrollbar-track {
+            background: #1e1e24;
+            border-radius: 10px;
+        }
+        .calendar-scroll::-webkit-scrollbar-thumb {
+            background: #ff884d;
+            border-radius: 10px;
+        }
+
+        /* weeks row + grid unified structure */
+        .life-grid-wrapper {
+            display: flex;
+            flex-direction: column;
+            min-width: max-content;
+        }
+
+        .weeks-header {
+            display: flex;
+            margin-left: 44px;   /* align with year labels */
+            gap: 2px;
+        }
+
+        .week-num {
+            width: 10px;
+            font-size: 8px;
+            text-align: center;
+            color: #aaa;
+            font-weight: 500;
+            transform: rotate(0deg);
+            white-space: nowrap;
+            background: transparent;
+        }
+
+        .year-row {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            margin-bottom: 2px;
+        }
+
+        .year-label {
+            width: 38px;
+            font-size: 10px;
+            font-weight: 600;
+            color: #ffb87c;
+            text-align: right;
+            padding-right: 8px;
+            letter-spacing: 0.3px;
+        }
+
+        .week-box {
+            width: 10px;
+            height: 10px;
+            background-color: #3a3a44;
+            border-radius: 2px;
+            transition: all 0.08s linear;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .week-box:hover {
+            transform: scale(1.25);
+            z-index: 3;
+            box-shadow: 0 0 0 1px white, 0 0 6px currentColor;
+        }
+
+        /* week states */
+        .week-box.past {
+            background: #1f2a1e;
+            background-image: linear-gradient(145deg, #1f331c, #0f1f0c);
+            box-shadow: inset 0 0 0 1px rgba(70, 150, 40, 0.2);
+        }
+        .week-box.today {
+            background: radial-gradient(circle at 30% 30%, #ff4d4d, #cc2b1e);
+            box-shadow: 0 0 5px #ff5e3a, 0 0 2px white;
+            animation: pulse-light 1.6s infinite;
+        }
+        .week-box.future {
+            background: #2b2b35;
+            background-image: linear-gradient(to bottom, #35353f, #24242c);
+            opacity: 0.85;
+        }
+
+        @keyframes pulse-light {
+            0% { box-shadow: 0 0 0px #ff4d4d; }
+            50% { box-shadow: 0 0 6px #ff884d, 0 0 2px white; }
+            100% { box-shadow: 0 0 0px #ff4d4d; }
+        }
+
+        /* legend */
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 28px;
+            margin-top: 28px;
+            font-size: 11px;
+            background: #0a0a0c99;
+            width: fit-content;
+            padding: 6px 24px;
+            border-radius: 60px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .legend span {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+        }
+        .legend-color.past-legend { background: #1f331c; border: 1px solid #4a7c3a; }
+        .legend-color.today-legend { background: #ff4d4d; box-shadow: 0 0 3px red; }
+        .legend-color.future-legend { background: #35353f; }
+
+        .footer-note {
+            margin-top: 18px;
+            font-size: 11px;
+            opacity: 0.65;
+        }
+
+        @media (max-width: 760px) {
+            .stat span:last-child { font-size: 1rem; }
+            .stats-panel { padding: 8px 12px; border-radius: 40px; gap: 6px; }
+            .calendar-card { padding: 0.8rem; }
+            h1 { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="calendar-card">
+    <div>
+        <h1>⚡ MOIZ EJAZ · LIFE CALENDAR</h1>
+        <div class="sub">each box = one week · 80 years · live seconds countdown</div>
+    </div>
+
+    <div class="stats-panel">
+        <div class="stat"><span>🎂 AGE</span> <span id="age">—</span></div>
+        <div class="stat"><span>📆 WEEKS LIVED</span> <span id="weeksLived">—</span></div>
+        <div class="stat"><span>⏳ PROGRESS</span> <span id="percent">—</span><span>%</span></div>
+    </div>
+
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div style="text-align: center; margin-top: 8px;">
+        <div class="timer" id="timer">—</div>
+    </div>
+
+    <div class="calendar-scroll">
+        <div class="life-grid-wrapper" id="lifeGridWrapper">
+            <!-- weeks header + dynamic rows injected here -->
+        </div>
+    </div>
+
+    <div class="legend">
+        <span><div class="legend-color past-legend"></div> lived weeks</span>
+        <span><div class="legend-color today-legend"></div> current week</span>
+        <span><div class="legend-color future-legend"></div> ahead</span>
+        <span>🖱️ hover → exact week date</span>
+    </div>
+    <div class="footer-note">✨ Based on birth: <strong>November 7, 2000</strong> · 80-year journey · real-time update</div>
+</div>
+
+<script>
+    (function() {
+        // ---------- FIXED BIRTH & LIFESPAN ----------
+        const BIRTH_DATE = new Date(2000, 10, 7);   // month is 0-index: Nov = 10
+        const LIFE_YEARS = 80;
+        const TOTAL_WEEKS = LIFE_YEARS * 52;        // 4160 weeks (80*52)
+        
+        // Precompute reference: start of each week (Monday-based, but using date of first day of week)
+        // For tooltip precision: each week box i corresponds to week starting at (birth + i*7 days)
+        // We'll store the week-start date array to avoid recalculation on every render (performance + accuracy)
+        let weekStartDates = [];
+        for (let i = 0; i <= TOTAL_WEEKS; i++) {
+            let weekDate = new Date(BIRTH_DATE);
+            weekDate.setDate(BIRTH_DATE.getDate() + (i * 7));
+            weekStartDates.push(weekDate);
+        }
+
+        // Build DOM: years (0..79) and weeks per year
+        const wrapper = document.getElementById("lifeGridWrapper");
+        wrapper.innerHTML = ''; // clear placeholder
+
+        // Create Weeks Header Row (aligned with year labels offset)
+        const headerRow = document.createElement('div');
+        headerRow.className = 'weeks-header';
+        // empty spacer for year column
+        const spacer = document.createElement('div');
+        spacer.style.width = '44px';
+        spacer.style.flexShrink = '0';
+        headerRow.appendChild(spacer);
+        // week numbers 1..52
+        for (let w = 1; w <= 52; w++) {
+            const weekNumDiv = document.createElement('div');
+            weekNumDiv.className = 'week-num';
+            weekNumDiv.textContent = w;
+            weekNumDiv.style.width = '10px';
+            weekNumDiv.style.textAlign = 'center';
+            weekNumDiv.style.fontSize = '7px';
+            weekNumDiv.style.lineHeight = '1.2';
+            headerRow.appendChild(weekNumDiv);
+        }
+        wrapper.appendChild(headerRow);
+
+        // store references to all week boxes in a flat array for fast update
+        let weekBoxElements = [];    // index = absolute week index (0..TOTAL_WEEKS-1)
+        
+        // build each year row
+        for (let year = 0; year < LIFE_YEARS; year++) {
+            const yearRow = document.createElement('div');
+            yearRow.className = 'year-row';
+            yearRow.style.marginBottom = '2px';
+            
+            // year label (left column)
+            const yearLabel = document.createElement('div');
+            yearLabel.className = 'year-label';
+            yearLabel.textContent = `${year}`;
+            yearRow.appendChild(yearLabel);
+            
+            // create 52 boxes for this year
+            for (let week = 0; week < 52; week++) {
+                const absoluteWeekIdx = (year * 52) + week;
+                if (absoluteWeekIdx >= TOTAL_WEEKS) break; // safety guard
+                
+                const box = document.createElement('div');
+                box.className = 'week-box future';   // default class, will be updated live
+                // store custom attribute for tooltip handling and index
+                box.setAttribute('data-week-idx', absoluteWeekIdx);
+                
+                // tooltip on hover: show week start date
+                box.addEventListener('mouseenter', function(e) {
+                    const idx = parseInt(this.getAttribute('data-week-idx'));
+                    if (!isNaN(idx) && weekStartDates[idx]) {
+                        const dateObj = weekStartDates[idx];
+                        const formatted = dateObj.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+                        this.title = `🗓️ Week ${idx+1} · starts ${formatted}`;
+                    } else {
+                        this.title = `Week ${idx+1}`;
+                    }
+                });
+                
+                yearRow.appendChild(box);
+                weekBoxElements.push(box);
+            }
+            wrapper.appendChild(yearRow);
+        }
+        
+        // edge: if somehow less boxes (should be exactly TOTAL_WEEKS = 4160)
+        // But ensure length matches expected weeks count
+        const expectedBoxCount = TOTAL_WEEKS;
+        if (weekBoxElements.length !== expectedBoxCount) {
+            console.warn(`week boxes mismatch: ${weekBoxElements.length} vs ${expectedBoxCount}`);
+            // just in case: if missing boxes due to last year truncation, we handle gracefully
+            // but 80*52 = 4160 perfect, no truncation needed
+        }
+        
+        // helper: get current moment (with millisecond precision)
+        function getNow() {
+            return new Date();
+        }
+        
+        // compute exact weeks passed based on days since birth (continuous)
+        function getExactWeeksPassed(now) {
+            const msDiff = now - BIRTH_DATE;
+            const daysPassed = msDiff / (1000 * 60 * 60 * 24);
+            // weeks passed as float (7 days per week)
+            return daysPassed / 7;
+        }
+        
+        // live update loop (every 100ms for smooth timer, but also updates UI consistently)
+        function refreshLifeCalendar() {
+            const now = getNow();
+            
+            // ---- AGE & BASIC STATS ----
+            const msDiff = now - BIRTH_DATE;
+            const daysTotal = msDiff / (1000 * 3600 * 24);
+            const ageYears = daysTotal / 365.25;
+            const ageFloor = Math.floor(ageYears);
+            const totalDaysLife = LIFE_YEARS * 365.25;   // using more accurate for percentage
+            const lifeProgressRaw = (daysTotal / totalDaysLife) * 100;
+            const percentClamped = Math.min(99.999, Math.max(0, lifeProgressRaw));
+            
+            // Weeks lived (float then integer floor for display & box coloring)
+            const weeksPassedFloat = daysTotal / 7;
+            const completedWeeks = Math.floor(weeksPassedFloat);
+            // For display: show weeks fully lived
+            document.getElementById("age").innerText = `${ageFloor}`;
+            document.getElementById("weeksLived").innerText = `${completedWeeks.toLocaleString()} / ${TOTAL_WEEKS}`;
+            document.getElementById("percent").innerText = percentClamped.toFixed(2);
+            document.getElementById("progressBar").style.width = `${Math.min(100, percentClamped)}%`;
+            
+            // ---- Timer: remaining days + HMS ----
+            const endDate = new Date(BIRTH_DATE);
+            endDate.setFullYear(BIRTH_DATE.getFullYear() + LIFE_YEARS);
+            const remainingMs = endDate - now;
+            let remainingSecs = Math.max(0, Math.floor(remainingMs / 1000));
+            const remDays = Math.floor(remainingSecs / 86400);
+            remainingSecs %= 86400;
+            const remHours = Math.floor(remainingSecs / 3600);
+            remainingSecs %= 3600;
+            const remMinutes = Math.floor(remainingSecs / 60);
+            const remSeconds = remainingSecs % 60;
+            
+            const timerStr = `⏱️ ${remDays}d ${remHours.toString().padStart(2,'0')}h ${remMinutes.toString().padStart(2,'0')}m ${remSeconds.toString().padStart(2,'0')}s`;
+            document.getElementById("timer").innerText = timerStr;
+            
+            // ---- UPDATE EACH WEEK BOX (fast DOM class toggling) ----
+            // We have the exact completedWeeks (integer weeks fully finished)
+            // current week = completedWeeks (the week we are in right now, starting from 0)
+            const currentWeekIndex = completedWeeks;   // because week 0 = first week from birth
+            // iterate all boxes and set class: past, today, future
+            // performance: avoid string allocations per box heavy? but 4160 boxes, okay for modern devices.
+            for (let idx = 0; idx < weekBoxElements.length; idx++) {
+                const box = weekBoxElements[idx];
+                if (idx < currentWeekIndex) {
+                    // already lived weeks (full weeks behind)
+                    if (!box.classList.contains('past')) {
+                        box.classList.remove('today', 'future');
+                        box.classList.add('past');
+                    } else if (box.classList.contains('future') || box.classList.contains('today')) {
+                        box.classList.remove('today', 'future');
+                        box.classList.add('past');
+                    }
+                } else if (idx === currentWeekIndex) {
+                    // current ongoing week
+                    if (!box.classList.contains('today')) {
+                        box.classList.remove('past', 'future');
+                        box.classList.add('today');
+                    }
+                } else {
+                    // future week
+                    if (!box.classList.contains('future')) {
+                        box.classList.remove('past', 'today');
+                        box.classList.add('future');
+                    }
+                }
+            }
+            
+            // Additional edge: if progress >= 100% (life completed) we treat all as past except maybe final
+            if (remainingMs <= 0 || percentClamped >= 99.99) {
+                // all boxes become past (but we might mark final week as today if exactly equal?)
+                for (let idx = 0; idx < weekBoxElements.length; idx++) {
+                    const box = weekBoxElements[idx];
+                    box.classList.remove('today', 'future');
+                    box.classList.add('past');
+                }
+                document.getElementById("timer").innerText = "✨ Journey completed. Legacy lives on ✨";
+            }
+        }
+        
+        // Also recalc on visibility change to keep precise when returning to tab
+        let intervalId = null;
+        function startLiveUpdates() {
+            if (intervalId) clearInterval(intervalId);
+            refreshLifeCalendar();
+            // update every 0.5 seconds to keep timer crisp & week boundary accurate
+            intervalId = setInterval(refreshLifeCalendar, 500);
+        }
+        
+        // initial rendering and fix for any potential misalignment: ensure tooltip dates correct
+        function finalizeTooltipsAndFix() {
+            // pre-fill title for any boxes that might lack tooltip (but mouseenter covers dynamic)
+            // also verify date consistency: use weekStartDates
+            for (let i = 0; i < weekBoxElements.length && i < weekStartDates.length; i++) {
+                const box = weekBoxElements[i];
+                if (box && weekStartDates[i]) {
+                    if (!box.getAttribute('data-week-idx')) {
+                        box.setAttribute('data-week-idx', i);
+                    }
+                    // ensure base title (but mouseenter overwrites)
+                    const startDate = weekStartDates[i];
+                    box.title = `Week ${i+1} · ${startDate.toDateString()}`;
+                }
+            }
+            refreshLifeCalendar();
+        }
+        
+        // Additional fix for timezone consistency: birth date at local midnight 00:00:00.000
+        // To avoid offset shifts, we recalc week boundaries based on local date. However since BIRTH_DATE is set as midnight local,
+        // we preserve consistent behavior. No DST issues because weeks are 7-day increments.
+        // Fix: ensure remaining days calculation uses same local reference. Our weekStartDates use setDate based on birth date.
+        // For the "today" box highlight: we compute exact weeks passed based on day difference, which matches box index.
+        // For perfect day-to-week mapping, we also ensure that if current moment is exactly at week boundary the 'today' box remains correct.
+        
+        // ----- CORNER CASE: Today box should represent the week that contains current date, not just complete weeks -----
+        // Our implementation using floor(days/7) maps correctly: e.g., if birth Nov 7, 2000 (Tue). days 0-6 = week 0.
+        // But some users might expect today box to stay during the current week until next monday? But standard life calendar style:
+        // each box is a week, current week is highlighted. That's exactly our mapping. So it's consistent.
+        // Additional improvement: ensure timer & percent based on exact remaining, no off-by-one.
+        
+        // Re-validate progress percentage against total weeks (cosmetic)
+        function extraFixForWeekPercent() {
+            // just ensures stats panel matches week progress exactly if desired
+            const now = new Date();
+            const weeksFloat = (now - BIRTH_DATE) / (1000 * 3600 * 24 * 7);
+            const totalWeeksCount = TOTAL_WEEKS;
+            const weekPercent = (weeksFloat / totalWeeksCount) * 100;
+            const percentSpan = document.getElementById("percent");
+            if (percentSpan && !isNaN(weekPercent)) {
+                // but we already show life progress based on days, but this is fine. Keep day-based because life expectancy uses days.
+                // no conflict.
+            }
+        }
+        
+        startLiveUpdates();
+        finalizeTooltipsAndFix();
+        
+        // Optional: handle resize / reflow for tooltips
+        window.addEventListener('resize', () => {});
+        
+        // ensure that when the document becomes visible again we refresh immediately
+        document.addEventListener('visibilitychange', function() {
+            if (!document.hidden) {
+                refreshLifeCalendar();
+            }
+        });
+        
+        // final small fix: ensure weekStartDates for extreme indices match expected length
+        if (weekStartDates.length < TOTAL_WEEKS) {
+            // extend if needed (safety)
+            for (let i = weekStartDates.length; i <= TOTAL_WEEKS; i++) {
+                let extendDate = new Date(BIRTH_DATE);
+                extendDate.setDate(BIRTH_DATE.getDate() + (i * 7));
+                weekStartDates.push(extendDate);
+            }
+        }
+        
+        // Additional style: ensure all boxes align to grid properly
+        const style = document.createElement('style');
+        style.textContent = `
+            .year-row { display: flex; align-items: center; gap: 2px; margin-bottom: 2px; }
+            .weeks-header { display: flex; margin-bottom: 6px; padding-bottom: 3px; border-bottom: 1px solid #333; }
+            .week-box { border-radius: 2px; transition: 0.05s linear; will-change: transform; }
+            .week-box.today { animation: softPulse 1.4s infinite; background: radial-gradient(circle at 40% 40%, #ff6347, #e63e1a); }
+            @keyframes softPulse { 0% { opacity: 1; box-shadow: 0 0 0 0 #ff884d; } 50% { opacity: 0.95; box-shadow: 0 0 5px 1px #ff884d; } 100% { opacity: 1; box-shadow: 0 0 0 0 #ff884d; } }
+            .week-box.past { background: #1f3b1a; border: none; }
+            .week-box.future { background: #2c2c38; }
+        `;
+        document.head.appendChild(style);
+        
+        // reset birthdate tooltip if needed 
+        console.log(`Life Calendar ready · ${TOTAL_WEEKS} total weeks · birth: ${BIRTH_DATE.toDateString()}`);
+    })();
+</script>
+</body>
+</html>
